@@ -7,7 +7,8 @@ export type ISODate = string;
 /** Mese in formato "YYYY-MM". */
 export type MonthKey = string;
 
-export type Kind = 'expense' | 'income' | 'investment';
+/** Uscita, entrata, soldi messi da parte (risparmio) o investiti. */
+export type Kind = 'expense' | 'income' | 'saving' | 'investment';
 export type Frequency = 'once' | 'weekly' | 'monthly' | 'yearly';
 
 export interface Category {

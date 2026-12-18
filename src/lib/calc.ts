@@ -36,10 +36,12 @@ export interface MonthSummary {
   spent: Cents;
   /** Uscite pianificate non ancora registrate. */
   toPay: Cents;
+  /** Soldi messi da parte (risparmi), separati dagli investimenti. */
+  saved: { done: Cents; planned: Cents; total: Cents };
   invested: { done: Cents; planned: Cents; total: Cents };
   /**
    * Rimanente previsto = entrate (ricevute + previste) − uscite registrate − uscite pianificate
-   * ancora da pagare − investimenti (versati + previsti).
+   * ancora da pagare − messo da parte (fatto + previsto) − investimenti (versati + previsti).
    */
   remaining: Cents;
   /** Budget ancora disponibili nelle categorie con budget (solo mese corrente e futuri), altrimenti null. */
@@ -62,12 +64,13 @@ export function computeMonth(data: Data, month: MonthKey, today: ISODate): Month
     byCategory.set(id, t);
   };
 
-  let received = 0, spent = 0, investedDone = 0;
+  let received = 0, spent = 0, investedDone = 0, savedDone = 0;
   const movements = data.movements.filter((m) => m.date >= from && m.date <= to);
   for (const m of movements) {
     const k = kindOf(m.categoryId);
     if (k === 'income') received += m.amount;
     else if (k === 'investment') investedDone += m.amount;
+    else if (k === 'saving') savedDone += m.amount;
     else spent += m.amount;
     bump(m.categoryId, 'done', m.amount);
   }
@@ -75,7 +78,7 @@ export function computeMonth(data: Data, month: MonthKey, today: ISODate): Month
   // Voci pianificate del mese non ancora saldate: un'occorrenza saldata è già un movimento
   // (anche se pagata in un altro mese) e non va contata due volte.
   const paid = paidIndex(data.movements);
-  let expected = 0, toPay = 0, investedPlanned = 0;
+  let expected = 0, toPay = 0, investedPlanned = 0, savedPlanned = 0;
   const pending: PendingItem[] = [];
   for (const plan of data.plans) {
     for (const o of occurrencesBetween(plan, from, to)) {
@@ -83,6 +86,7 @@ export function computeMonth(data: Data, month: MonthKey, today: ISODate): Month
       const k = kindOf(o.categoryId);
       if (k === 'income') expected += o.amount;
       else if (k === 'investment') investedPlanned += o.amount;
+      else if (k === 'saving') savedPlanned += o.amount;
       else toPay += o.amount;
       bump(o.categoryId, 'planned', o.amount);
       pending.push({ ...o, kind: k, overdue: o.date < today });
@@ -92,7 +96,8 @@ export function computeMonth(data: Data, month: MonthKey, today: ISODate): Month
 
   const incomeTotal = received + expected;
   const investedTotal = investedDone + investedPlanned;
-  const remaining = incomeTotal - spent - toPay - investedTotal;
+  const savedTotal = savedDone + savedPlanned;
+  const remaining = incomeTotal - spent - toPay - savedTotal - investedTotal;
 
   let budgetLeft: Cents | null = null;
   if (month >= monthOf(today)) {
@@ -111,6 +116,7 @@ export function computeMonth(data: Data, month: MonthKey, today: ISODate): Month
     income: { received, expected, total: incomeTotal },
     spent,
     toPay,
+    saved: { done: savedDone, planned: savedPlanned, total: savedTotal },
     invested: { done: investedDone, planned: investedPlanned, total: investedTotal },
     remaining,
     budgetLeft,

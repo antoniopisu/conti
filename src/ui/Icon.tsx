@@ -28,6 +28,7 @@ const PATHS = {
   out: 'M7 17 17 7M9 7h8v8',
   clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  safe: 'M4 5h16v14H4zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM7 19v2M17 19v2M12 9.5V8',
 } as const;
 
 export type IconName = keyof typeof PATHS;

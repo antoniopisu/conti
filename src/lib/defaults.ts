@@ -17,7 +17,24 @@ export const ICONS = [
 export const KIND_LABELS: Record<Kind, { one: string; many: string }> = {
   expense: { one: 'Uscita', many: 'Uscite' },
   income: { one: 'Entrata', many: 'Entrate' },
+  saving: { one: 'Risparmio', many: 'Messo da parte' },
   investment: { one: 'Investimento', many: 'Investimenti' },
+};
+
+/** Scelte del tipo nei moduli, nell'ordine in cui compaiono. */
+export const KIND_OPTIONS: { value: Kind; label: string }[] = [
+  { value: 'expense', label: 'Uscita' },
+  { value: 'income', label: 'Entrata' },
+  { value: 'saving', label: 'Risparmio' },
+  { value: 'investment', label: 'Investimento' },
+];
+
+/** Come si dice che una voce è stata registrata: "pagata", "ricevuta"... */
+export const DONE_WORD: Record<Kind, string> = {
+  expense: 'pagata',
+  income: 'ricevuta',
+  saving: 'messo da parte',
+  investment: 'versato',
 };
 
 type Seed = [id: string, name: string, kind: Kind, icon: string, color: string];
@@ -37,6 +54,7 @@ const SEED: Seed[] = [
   ['c-altro', 'Altro', 'expense', '📦', '#64748b'],
   ['c-stipendio', 'Stipendio', 'income', '💼', '#30a46c'],
   ['c-altre-entrate', 'Altre entrate', 'income', '💶', '#12a594'],
+  ['c-risparmi', 'Risparmi', 'saving', '💰', '#0090ff'],
   ['c-investimenti', 'Investimenti', 'investment', '📈', '#3e63dd'],
   ['c-pensione', 'Fondo pensione', 'investment', '🧓', '#6e56cf'],
 ];

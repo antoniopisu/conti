@@ -1967,3 +1967,46 @@ html.has-overlay .toasts {
 .banner {
   box-shadow: var(--shadow);
 }
+
+/* ---------- Risparmi (messo da parte), separati dagli investimenti ---------- */
+:root {
+  --saving: #0a6fb3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --saving: #5cb6f2;
+  }
+}
+:root[data-theme='dark'] {
+  --saving: #5cb6f2;
+}
+
+.amount-saving,
+.amount-display.amount-saving .amount-digits,
+.tile-saving .tile-value {
+  color: var(--saving);
+}
+
+.tile-saving {
+  --tone: var(--saving);
+}
+
+.tile-wide {
+  grid-column: 1 / -1;
+}
+
+/* Quattro tipi: le colonne seguono la lunghezza delle etichette */
+.segmented {
+  grid-auto-columns: auto;
+}
+
+.summary-head,
+.monthly-card {
+  grid-template-columns: 1fr 1fr;
+  row-gap: 10px;
+}
+
+.table-view th,
+.table-view td {
+  padding-inline: 1px;
+}

@@ -8,6 +8,7 @@ export const CATS: Category[] = [
   { id: 'stip', name: 'Stipendio', kind: 'income', color: '#000', icon: '💼', budget: null, archived: false, order: 3 },
   { id: 'extra', name: 'Altre entrate', kind: 'income', color: '#000', icon: '💶', budget: null, archived: false, order: 4 },
   { id: 'inv', name: 'Investimenti', kind: 'investment', color: '#000', icon: '📈', budget: null, archived: false, order: 5 },
+  { id: 'risp', name: 'Risparmi', kind: 'saving', color: '#000', icon: '💰', budget: null, archived: false, order: 6 },
 ];
 
 let seq = 0;

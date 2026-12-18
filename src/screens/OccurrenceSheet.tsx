@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { occurrenceKey, paidIndex } from '../lib/calc';
 import { formatDateLong } from '../lib/dates';
+import { DONE_WORD } from '../lib/defaults';
 import { centsToInput, formatCents, parseAmount } from '../lib/money';
 import { buildOccurrence } from '../lib/recurrence';
 import type { OccurrenceException } from '../lib/types';
@@ -27,7 +28,7 @@ export function OccurrenceSheet({ spec, onClose }: { spec: Spec; onClose: () => 
   const kind = cat?.kind ?? 'expense';
   const paid = paidIndex(s.data.movements).get(occurrenceKey(plan.id, occ.original));
   const ex: OccurrenceException = plan.exceptions[occ.original] ?? {};
-  const verb = kind === 'income' ? 'ricevuta' : kind === 'investment' ? 'versato' : 'pagata';
+  const verb = DONE_WORD[kind];
 
   const saveChange = async () => {
     const cents = parseAmount(amount);

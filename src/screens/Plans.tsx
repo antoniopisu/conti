@@ -9,7 +9,7 @@ import { Amount, CatIcon, Empty } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { openOverlay } from '../ui/state';
 
-const ORDER: Kind[] = ['income', 'expense', 'investment'];
+const ORDER: Kind[] = ['income', 'expense', 'saving', 'investment'];
 
 function PlanRow({ plan, cat, today }: { plan: Plan; cat?: Category; today: string }) {
   const next = nextOccurrence(plan, today);
@@ -44,7 +44,7 @@ export function Plans() {
   const { active, ended, monthly } = useMemo(() => {
     const active: Plan[] = [];
     const ended: Plan[] = [];
-    const monthly: Record<Kind, number> = { income: 0, expense: 0, investment: 0 };
+    const monthly: Record<Kind, number> = { income: 0, expense: 0, saving: 0, investment: 0 };
     for (const p of s.data.plans) {
       if (nextOccurrence(p, s.today)) {
         active.push(p);
@@ -59,7 +59,7 @@ export function Plans() {
     <div class="plans">
       <header class="band band-title">
         <h1>Pianificazione</h1>
-        <p>Entrate, spese fisse e investimenti, una tantum o ricorrenti.</p>
+        <p>Entrate, spese fisse, risparmi e investimenti, una tantum o ricorrenti.</p>
       </header>
 
       {active.length > 0 && (

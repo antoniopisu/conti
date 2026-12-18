@@ -73,6 +73,23 @@ describe('rimanente previsto', () => {
     expect(s.remaining).toBe(75000);
   });
 
+  it('i soldi messi da parte sono separati dagli investimenti e riducono il rimanente', () => {
+    const d = data({
+      movements: [
+        mov({ date: '2027-03-01', amount: 200000, categoryId: 'stip' }),
+        mov({ date: '2027-03-01', amount: 40000, categoryId: 'risp' }),
+        mov({ date: '2027-03-01', amount: 23000, categoryId: 'inv' }),
+      ],
+      plans: [plan({ startDate: '2027-03-20', amount: 5000, categoryId: 'risp' })],
+    });
+    const s = computeMonth(d, '2027-03', '2027-03-02');
+    expect(s.saved).toEqual({ done: 40000, planned: 5000, total: 45000 });
+    expect(s.invested).toEqual({ done: 23000, planned: 0, total: 23000 });
+    expect(s.spent).toBe(0);
+    expect(s.toPay).toBe(0);
+    expect(s.remaining).toBe(200000 - 45000 - 23000);
+  });
+
   it('le voci con data passata e non pagate sono segnate come scadute', () => {
     const d = data({ plans: [plan({ startDate: '2027-03-05' }), plan({ startDate: '2027-03-25' })] });
     const s = computeMonth(d, '2027-03', '2027-03-10');

@@ -69,6 +69,7 @@ describe('CSV', () => {
     const d = data({
       movements: [
         mov({ date: '2027-03-02', amount: 123456, categoryId: 'stip', note: '' }),
+        mov({ date: '2027-03-03', amount: 40000, categoryId: 'risp', note: '' }),
         mov({ date: '2027-03-01', amount: 4250, categoryId: 'spesa', note: '=SOMMA(A1); "test"' }),
       ],
     });
@@ -76,5 +77,6 @@ describe('CSV', () => {
     expect(lines[0]).toBe('Data;Tipo;Categoria;Importo;Nota;Pianificazione');
     expect(lines[1]).toBe(`01/03/2027;Uscita;Spesa;-42,50;"'=SOMMA(A1); ""test""";`);
     expect(lines[2]).toBe('02/03/2027;Entrata;Stipendio;1234,56;;');
+    expect(lines[3]).toBe('03/03/2027;Risparmio;Risparmi;-400,00;;');
   });
 });

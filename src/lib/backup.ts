@@ -24,7 +24,7 @@ export function makeBackup(data: Data, now: Date = new Date()): Backup {
 
 class BackupError extends Error {}
 
-const KINDS: Kind[] = ['expense', 'income', 'investment'];
+const KINDS: Kind[] = ['expense', 'income', 'saving', 'investment'];
 const FREQUENCIES: Frequency[] = ['once', 'weekly', 'monthly', 'yearly'];
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -146,7 +146,7 @@ export function isBackupError(e: unknown): e is Error {
   return e instanceof BackupError;
 }
 
-const KIND_LABEL: Record<Kind, string> = { expense: 'Uscita', income: 'Entrata', investment: 'Investimento' };
+const KIND_LABEL: Record<Kind, string> = { expense: 'Uscita', income: 'Entrata', saving: 'Risparmio', investment: 'Investimento' };
 
 /** Campo CSV sicuro: tra virgolette se serve, e neutralizza le formule nei fogli di calcolo. */
 function csvText(s: string): string {

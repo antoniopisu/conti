@@ -5,18 +5,13 @@ import { formatCents, parseAmount, centsToInput } from '../lib/money';
 import { scheduleChanged } from '../lib/plans';
 import { describeSchedule, monthlyEquivalent, occurrencesBetween, originalDates } from '../lib/recurrence';
 import type { Frequency, Kind, Plan } from '../lib/types';
+import { DONE_WORD, KIND_OPTIONS } from '../lib/defaults';
 import { app, deletePlan, endPlan, newId, savePlan } from '../store';
 import { CatIcon, Segmented, Sheet, Toggle } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { ask, openOverlay, toast, type OverlaySpec } from '../ui/state';
 
 type Spec = Extract<OverlaySpec, { type: 'plan' }>;
-
-const KIND_OPTIONS: { value: Kind; label: string }[] = [
-  { value: 'expense', label: 'Uscita' },
-  { value: 'income', label: 'Entrata' },
-  { value: 'investment', label: 'Investimento' },
-];
 
 const FREQ_OPTIONS: { value: Frequency; label: string }[] = [
   { value: 'once', label: 'Una volta' },
@@ -136,7 +131,7 @@ export function PlanEditor({ spec, onClose }: { spec: Spec; onClose: () => void 
 
       <label class="field">
         <span class="field-label">Nome</span>
-        <input type="text" value={name} maxLength={60} placeholder={kind === 'income' ? 'es. Stipendio' : kind === 'investment' ? 'es. PAC ETF' : 'es. Affitto'} onInput={(e) => setName(e.currentTarget.value)} />
+        <input type="text" value={name} maxLength={60} placeholder={kind === 'income' ? 'es. Stipendio' : kind === 'investment' ? 'es. PAC ETF' : kind === 'saving' ? 'es. Fondo emergenze' : 'es. Affitto'} onInput={(e) => setName(e.currentTarget.value)} />
         {errors.name && <span class="field-error">{errors.name}</span>}
       </label>
 
@@ -243,7 +238,7 @@ function Occurrences({ plan }: { plan: Plan }) {
   const list = [...past, ...future];
   if (list.length === 0) return null;
   const year = Number(s.today.slice(0, 4));
-  const doneWord = kind === 'income' ? 'Ricevuta' : kind === 'investment' ? 'Versato' : 'Pagata';
+  const doneWord = DONE_WORD[kind].charAt(0).toUpperCase() + DONE_WORD[kind].slice(1);
 
   return (
     <section class="section section-flush">

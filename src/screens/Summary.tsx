@@ -134,6 +134,7 @@ function MonthsTable({ months }: { months: MonthSummary[] }) {
             <th scope="col">Mese</th>
             <th scope="col">Entrate</th>
             <th scope="col">Spese</th>
+            <th scope="col">Da parte</th>
             <th scope="col">Investiti</th>
             <th scope="col">Rimasto</th>
           </tr>
@@ -144,6 +145,7 @@ function MonthsTable({ months }: { months: MonthSummary[] }) {
               <th scope="row">{formatMonthShort(m.month)} {m.month.slice(2, 4)}</th>
               <td>{euro(m.income.total)}</td>
               <td>{euro(m.spent + m.toPay)}</td>
+              <td>{euro(m.saved.total)}</td>
               <td>{euro(m.invested.total)}</td>
               <td class={m.remaining < 0 ? 'neg' : ''}>{euro(m.remaining)}</td>
             </tr>
@@ -217,6 +219,7 @@ export function Summary() {
   const cats = useMemo(() => [...s.data.categories].sort((a, b) => a.order - b.order), [s.data.categories]);
   const expenseRows = rowsFor(sum, cats, 'expense');
   const investRows = rowsFor(sum, cats, 'investment');
+  const savingRows = rowsFor(sum, cats, 'saving');
   const totalSpese = sum.spent + sum.toPay;
   const showBudget = month >= monthOf(s.today);
   const sel = selected && months.some((m) => m.month === selected) ? selected : month;
@@ -231,7 +234,11 @@ export function Summary() {
             <strong>{formatCents(totalSpese)}</strong>
           </div>
           <div>
-            <span class="hero-label">Investimenti</span>
+            <span class="hero-label">Messo da parte</span>
+            <strong>{formatCents(sum.saved.total)}</strong>
+          </div>
+          <div>
+            <span class="hero-label">Investito</span>
             <strong>{formatCents(sum.invested.total)}</strong>
           </div>
           <div>
@@ -252,6 +259,15 @@ export function Summary() {
           </div>
         )}
       </section>
+
+      {savingRows.length > 0 && (
+        <section class="section">
+          <h2 class="section-title">Messo da parte</h2>
+          <div class="card viz-card">
+            <CategoryBars rows={savingRows} showBudget={false} />
+          </div>
+        </section>
+      )}
 
       {investRows.length > 0 && (
         <section class="section">

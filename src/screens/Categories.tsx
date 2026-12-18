@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { COLORS, ICONS, KIND_LABELS } from '../lib/defaults';
+import { COLORS, ICONS, KIND_LABELS, KIND_OPTIONS } from '../lib/defaults';
 import { centsToInput, formatCents, parseAmount } from '../lib/money';
 import type { Category, Kind } from '../lib/types';
 import { app, categoryInUse, deleteCategory, newId, saveCategory } from '../store';
@@ -7,7 +7,7 @@ import { CatIcon, Segmented, Sheet, Toggle } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { confirm, openOverlay, toast, type OverlaySpec } from '../ui/state';
 
-const ORDER: Kind[] = ['expense', 'income', 'investment'];
+const ORDER: Kind[] = ['expense', 'income', 'saving', 'investment'];
 
 export function CategoriesSheet({ onClose }: { onClose: () => void }) {
   const s = app.use();
@@ -144,17 +144,11 @@ export function CategoryEditor({ spec, onClose }: { spec: Spec; onClose: () => v
         <CatIcon cat={preview} size={64} />
       </div>
 
-      {!existing && (
-        <Segmented
-          label="Tipo"
-          value={kind}
-          onChange={setKind}
-          options={[
-            { value: 'expense', label: 'Uscita' },
-            { value: 'income', label: 'Entrata' },
-            { value: 'investment', label: 'Investimento' },
-          ]}
-        />
+      <Segmented label="Tipo" value={kind} onChange={setKind} options={KIND_OPTIONS} />
+      {existing && kind !== existing.kind && (
+        <p class="hint">
+          <Icon name="info" size={14} /> Tutti i movimenti e le pianificazioni di «{existing.name}» diventeranno «{KIND_LABELS[kind].one}».
+        </p>
       )}
 
       <label class="field">

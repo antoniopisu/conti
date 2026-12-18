@@ -1,6 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import { computeMonth, type PendingItem } from '../lib/calc';
 import { addDays, formatDay, formatDayWithWeekday, monthOf } from '../lib/dates';
+import { DONE_WORD } from '../lib/defaults';
 import { formatCents, formatCentsShort } from '../lib/money';
 import type { Category, Movement } from '../lib/types';
 import { app, backupDue, currentMonth, deleteMovement, markPaid } from '../store';
@@ -9,9 +10,9 @@ import { exportBackup } from '../ui/files';
 import { Icon, type IconName } from '../ui/Icon';
 import { openOverlay, toast } from '../ui/state';
 
-function Tile(props: { label: string; value: number; sub?: string; icon: IconName; tone: 'income' | 'spent' | 'due' | 'danger' | 'invest' }) {
+function Tile(props: { label: string; value: number; sub?: string; icon: IconName; tone: 'income' | 'spent' | 'due' | 'danger' | 'saving' | 'invest'; wide?: boolean }) {
   return (
-    <div class={`tile tile-${props.tone}`}>
+    <div class={`tile tile-${props.tone} ${props.wide ? 'tile-wide' : ''}`}>
       <span class="tile-top">
         <span class="tile-ico" aria-hidden="true">
           <Icon name={props.icon} size={16} />
@@ -24,7 +25,7 @@ function Tile(props: { label: string; value: number; sub?: string; icon: IconNam
   );
 }
 
-const paidWord = (p: PendingItem) => (p.kind === 'income' ? 'ricevuta' : p.kind === 'investment' ? 'versato' : 'pagata');
+const paidWord = (p: PendingItem) => DONE_WORD[p.kind];
 
 function PendingRow({ p, cat, auto }: { p: PendingItem; cat?: Category; auto: boolean }) {
   const quickPay = async () => {
@@ -81,7 +82,7 @@ export function Home() {
   const thisMonth = monthOf(s.today);
   const isPast = month < thisMonth;
 
-  const committed = sum.spent + sum.toPay + sum.invested.total;
+  const committed = sum.spent + sum.toPay + sum.saved.total + sum.invested.total;
   const share = sum.income.total > 0 ? Math.min(1, committed / sum.income.total) : committed > 0 ? 1 : 0;
 
   const groups = useMemo(() => {
@@ -131,7 +132,7 @@ export function Home() {
       </section>
 
       <div class="tiles">
-        <Tile label="Entrate" icon="in" tone="income" value={sum.income.total} sub={parts([[sum.income.received, 'ricevute'], [sum.income.expected, 'previste']])} />
+        <Tile wide label="Entrate" icon="in" tone="income" value={sum.income.total} sub={parts([[sum.income.received, 'ricevute'], [sum.income.expected, 'previste']])} />
         <Tile label="Già speso" icon="out" tone="spent" value={sum.spent} sub={expenseCount ? `${expenseCount} ${expenseCount === 1 ? 'spesa' : 'spese'}` : undefined} />
         <Tile
           label="Da pagare"
@@ -140,6 +141,7 @@ export function Home() {
           value={sum.toPay}
           sub={overdue ? `${overdue} ${overdue === 1 ? 'scaduta' : 'scadute'}` : pendingExpenses ? `${pendingExpenses} ${pendingExpenses === 1 ? 'voce' : 'voci'}` : undefined}
         />
+        <Tile label="Messo da parte" icon="safe" tone="saving" value={sum.saved.total} sub={parts([[sum.saved.done, 'versati'], [sum.saved.planned, 'previsti']])} />
         <Tile label="Investito" icon="trend" tone="invest" value={sum.invested.total} sub={parts([[sum.invested.done, 'versati'], [sum.invested.planned, 'previsti']])} />
       </div>
 

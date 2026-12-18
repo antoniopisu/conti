@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { categoryUsage, findMatchingPending, movementFromOccurrence } from '../lib/calc';
 import { addDays, formatDay, monthEnd, monthOf, monthStart } from '../lib/dates';
-import { KIND_LABELS } from '../lib/defaults';
+import { KIND_LABELS, KIND_OPTIONS } from '../lib/defaults';
 import { formatCents, parseAmount } from '../lib/money';
 import type { Category, Cents, Kind, Movement } from '../lib/types';
 import { app, currentMonth, defaultPaidDate, deleteMovement, markPaid, newId, saveMovement } from '../store';
@@ -11,15 +11,10 @@ import { ask, confirm, openOverlay, toast, type OverlaySpec } from '../ui/state'
 
 type Spec = Extract<OverlaySpec, { type: 'entry' }>;
 
-const KIND_OPTIONS: { value: Kind; label: string }[] = [
-  { value: 'expense', label: 'Uscita' },
-  { value: 'income', label: 'Entrata' },
-  { value: 'investment', label: 'Investimento' },
-];
-
 const SAVED: Record<Kind, string> = {
   expense: 'Spesa registrata',
   income: 'Entrata registrata',
+  saving: 'Messo da parte',
   investment: 'Investimento registrato',
 };
 
