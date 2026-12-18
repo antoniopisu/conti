@@ -4,15 +4,20 @@ import { addDays, formatDay, formatDayWithWeekday, monthOf } from '../lib/dates'
 import { formatCents, formatCentsShort } from '../lib/money';
 import type { Category, Movement } from '../lib/types';
 import { app, backupDue, currentMonth, deleteMovement, markPaid } from '../store';
-import { Amount, CatIcon, Empty, MonthNav, useMonthSwipe } from '../ui/components';
+import { Amount, BigAmount, CatIcon, Empty, LogoRing, MonthNav, useMonthSwipe } from '../ui/components';
 import { exportBackup } from '../ui/files';
-import { Icon } from '../ui/Icon';
+import { Icon, type IconName } from '../ui/Icon';
 import { openOverlay, toast } from '../ui/state';
 
-function Tile(props: { label: string; value: number; sub?: string; tone?: 'income' | 'invest' | 'danger' }) {
+function Tile(props: { label: string; value: number; sub?: string; icon: IconName; tone: 'income' | 'spent' | 'due' | 'danger' | 'invest' }) {
   return (
-    <div class={`tile ${props.tone ? 'tile-' + props.tone : ''}`}>
-      <span class="tile-label">{props.label}</span>
+    <div class={`tile tile-${props.tone}`}>
+      <span class="tile-top">
+        <span class="tile-ico" aria-hidden="true">
+          <Icon name={props.icon} size={16} />
+        </span>
+        <span class="tile-label">{props.label}</span>
+      </span>
       <span class="tile-value">{formatCents(props.value)}</span>
       {props.sub && <span class="tile-sub">{props.sub}</span>}
     </div>
@@ -91,6 +96,12 @@ export function Home() {
 
   const dayLabel = (d: string) => (d === s.today ? 'Oggi' : d === addDays(s.today, -1) ? 'Ieri' : formatDayWithWeekday(d));
   const overdue = sum.pending.filter((p) => p.overdue).length;
+  const dayTotal = (list: Movement[]) => {
+    let out = 0;
+    let inc = 0;
+    for (const m of list) (cats.get(m.categoryId)?.kind === 'income' ? (inc += m.amount) : (out += m.amount));
+    return out > 0 ? formatCents(-out) : formatCents(inc, { sign: true });
+  };
   const pendingExpenses = sum.pending.filter((p) => p.kind === 'expense').length;
   const expenseCount = sum.movements.filter((m) => (cats.get(m.categoryId)?.kind ?? 'expense') === 'expense').length;
 
@@ -102,7 +113,7 @@ export function Home() {
         <MonthNav />
         <div class="hero-main">
           <span class="hero-label">{isPast ? 'Rimasto' : 'Rimanente previsto'}</span>
-          <span class={`hero-amount ${sum.remaining < 0 ? 'neg' : ''}`}>{formatCents(sum.remaining)}</span>
+          <BigAmount cents={sum.remaining} class={`hero-amount ${sum.remaining < 0 ? 'neg' : ''}`} />
           {sum.budgetLeft !== null && sum.budgetLeft > 0 && (
             <span class="hero-sub">Se rispetti i budget: {formatCents(sum.remaining - sum.budgetLeft)}</span>
           )}
@@ -120,15 +131,16 @@ export function Home() {
       </section>
 
       <div class="tiles">
-        <Tile label="Entrate" value={sum.income.total} tone="income" sub={parts([[sum.income.received, 'ricevute'], [sum.income.expected, 'previste']])} />
-        <Tile label="Già speso" value={sum.spent} sub={expenseCount ? `${expenseCount} ${expenseCount === 1 ? 'spesa' : 'spese'}` : undefined} />
+        <Tile label="Entrate" icon="in" tone="income" value={sum.income.total} sub={parts([[sum.income.received, 'ricevute'], [sum.income.expected, 'previste']])} />
+        <Tile label="Già speso" icon="out" tone="spent" value={sum.spent} sub={expenseCount ? `${expenseCount} ${expenseCount === 1 ? 'spesa' : 'spese'}` : undefined} />
         <Tile
           label="Da pagare"
+          icon="clock"
+          tone={overdue ? 'danger' : 'due'}
           value={sum.toPay}
-          tone={overdue ? 'danger' : undefined}
           sub={overdue ? `${overdue} ${overdue === 1 ? 'scaduta' : 'scadute'}` : pendingExpenses ? `${pendingExpenses} ${pendingExpenses === 1 ? 'voce' : 'voci'}` : undefined}
         />
-        <Tile label="Investito" value={sum.invested.total} tone="invest" sub={parts([[sum.invested.done, 'versati'], [sum.invested.planned, 'previsti']])} />
+        <Tile label="Investito" icon="trend" tone="invest" value={sum.invested.total} sub={parts([[sum.invested.done, 'versati'], [sum.invested.planned, 'previsti']])} />
       </div>
 
       {backupDue(s) && (
@@ -162,9 +174,17 @@ export function Home() {
         {groups.length === 0 ? (
           <Empty>
             {s.data.plans.length === 0 && s.data.movements.length === 0 ? (
-              <>
-                Inizia da <b>Pianifica</b> per stipendio, affitto e abbonamenti, poi usa <b>+</b> per registrare le spese.
-              </>
+              <span class="welcome">
+                <LogoRing size={56} />
+                <b>Benvenuto in Conti</b>
+                <span>Aggiungi stipendio, affitto e abbonamenti: da lì l'app calcola quanto ti resta a fine mese.</span>
+                <button class="btn btn-primary" onClick={() => openOverlay({ type: 'plan', kind: 'income' })}>
+                  <Icon name="calendar" size={18} /> Pianifica lo stipendio
+                </button>
+                <button class="btn btn-ghost" onClick={() => openOverlay({ type: 'entry' })}>
+                  Registra una spesa
+                </button>
+              </span>
             ) : (
               <>Nessun movimento in questo mese. Tocca <b>+</b> per registrarne uno.</>
             )}
@@ -172,7 +192,10 @@ export function Home() {
         ) : (
           groups.map(([date, list]) => (
             <div key={date}>
-              <h3 class="day-head">{dayLabel(date)}</h3>
+              <h3 class="day-head">
+                <span>{dayLabel(date)}</span>
+                <span class="day-total">{dayTotal(list)}</span>
+              </h3>
               <ul class="list">
                 {list.map((m) => (
                   <MovementRow key={m.id} m={m} cat={cats.get(m.categoryId)} planName={m.planId ? plans.get(m.planId)?.name : undefined} />

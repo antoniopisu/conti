@@ -24,6 +24,10 @@ const PATHS = {
   info: 'M12 11v6M12 7.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   phone: 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2',
   backspace: 'M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM12 9l6 6M18 9l-6 6',
+  in: 'M17 7 7 17M7 9v8h8',
+  out: 'M7 17 17 7M9 7h8v8',
+  clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

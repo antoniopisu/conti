@@ -1736,3 +1736,234 @@ html.has-overlay .toasts {
 .trend-delta.down {
   color: var(--ok);
 }
+
+/* ---------- Rifinitura estetica ---------- */
+:root {
+  /* Su iPhone i numeri usano SF Pro Rounded */
+  --font-num: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --radius: 18px;
+  --shadow: 0 1px 1px rgba(16, 24, 22, 0.04), 0 8px 20px -8px rgba(16, 24, 22, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+}
+:root[data-theme='dark'] {
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.hero-amount,
+.tile-value,
+.amount-digits,
+.amount-cur,
+.summary-head strong,
+.readout-value,
+.monthly-value,
+.cat-bar-value,
+.occ-head .amount,
+.day-total {
+  font-family: var(--font-num);
+}
+
+/* Fascia colorata con il simbolo dell'app in filigrana */
+.band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.band::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 270px;
+  height: 270px;
+  right: -96px;
+  top: calc(var(--safe-top) - 78px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='white' stroke-opacity='.06' stroke-width='13'/%3E%3Cpath d='M50 14 A36 36 0 1 1 16.2 62.3' fill='none' stroke='white' stroke-opacity='.11' stroke-width='13' stroke-linecap='round'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  pointer-events: none;
+}
+
+.hero {
+  padding-bottom: 48px;
+}
+
+.hero-amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.18em;
+}
+
+.big-amount-cur {
+  font-size: 0.5em;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.month-nav .icon-btn {
+  border-radius: 50%;
+}
+
+.band .month-nav .icon-btn {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.month-back {
+  margin-top: 2px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.meter span {
+  border-radius: 4px;
+}
+
+/* I riquadri salgono sopra la fascia */
+.home .tiles {
+  position: relative;
+  z-index: 1;
+  margin-top: -32px;
+}
+
+.tile {
+  gap: 4px;
+  padding: 12px 14px 13px;
+}
+
+.tile-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tile-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 15%, transparent);
+}
+
+.tile-income {
+  --tone: var(--income);
+}
+.tile-spent {
+  --tone: var(--text-2);
+}
+.tile-due {
+  --tone: var(--warn);
+}
+.tile-danger {
+  --tone: var(--danger);
+}
+.tile-invest {
+  --tone: var(--invest);
+}
+
+.tile-value {
+  font-size: 21px;
+  margin-top: 2px;
+}
+
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.day-total {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.row-main {
+  padding-block: 11px;
+}
+
+/* Benvenuto al primo avvio */
+.empty:has(.welcome) {
+  padding: 28px 20px 18px;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.welcome .logo-ring {
+  color: var(--brand);
+  margin-bottom: 4px;
+}
+
+.welcome b {
+  color: var(--text);
+  font-size: 19px;
+}
+
+.welcome .btn {
+  width: 100%;
+}
+
+.welcome .btn-primary {
+  margin-top: 8px;
+}
+
+/* Fogli: maniglia in alto, trascinabile verso il basso */
+.sheet {
+  transition: transform 0.25s var(--ease);
+}
+
+.sheet-head {
+  position: relative;
+  padding-top: 16px;
+  touch-action: none;
+}
+
+.grabber {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 38px;
+  height: 5px;
+  margin-left: -19px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+/* Barra in basso: pillola dietro la sezione attiva */
+.tab .icon {
+  box-sizing: content-box;
+  padding: 3px 14px;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.tab.on .icon {
+  background: color-mix(in srgb, var(--brand) 15%, transparent);
+}
+
+.fab {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 80%, #ffffff), var(--brand));
+}
+
+.banner {
+  box-shadow: var(--shadow);
+}

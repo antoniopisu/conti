@@ -16,17 +16,40 @@ export function Sheet(props: {
   headerAction?: ComponentChildren;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; dy: number } | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
     window.addEventListener('keydown', onKey);
     ref.current?.focus();
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // Trascinando in basso l'intestazione il foglio si chiude (il pulsante × resta l'alternativa)
+  const onTouchStart = (e: TouchEvent) => {
+    drag.current = { y: e.touches[0].clientY, dy: 0 };
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    if (!drag.current || !ref.current) return;
+    drag.current.dy = Math.max(0, e.touches[0].clientY - drag.current.y);
+    ref.current.style.transition = 'none';
+    ref.current.style.transform = `translateY(${drag.current.dy}px)`;
+  };
+  const onTouchEnd = () => {
+    const el = ref.current;
+    const dy = drag.current?.dy ?? 0;
+    drag.current = null;
+    if (!el) return;
+    el.style.transition = '';
+    if (dy > 110) props.onClose();
+    else el.style.transform = '';
+  };
+
   return (
     <div class="sheet-root" role="dialog" aria-modal="true" aria-label={props.title}>
       <div class="scrim" onClick={props.onClose} />
       <div class={`sheet ${props.size === 'full' ? 'sheet-full' : ''}`} ref={ref} tabIndex={-1}>
-        <header class="sheet-head">
+        <header class="sheet-head" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+          <span class="grabber" aria-hidden="true" />
           <button class="icon-btn" onClick={props.onClose} aria-label="Chiudi">
             <Icon name="x" />
           </button>
@@ -185,6 +208,27 @@ export function Dialogs() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Importo grande con il simbolo € più piccolo: "1.073,31 €" */
+export function BigAmount({ cents, class: cls }: { cents: number; class?: string }) {
+  const [num, cur] = formatCents(cents).split('\u00a0');
+  return (
+    <span class={`big-amount ${cls ?? ''}`} aria-label={formatCents(cents)}>
+      <span aria-hidden="true">{num}</span>
+      <span class="big-amount-cur" aria-hidden="true">{cur}</span>
+    </span>
+  );
+}
+
+/** Il simbolo dell'app: un anello "a indicatore". */
+export function LogoRing({ size = 64 }: { size?: number }) {
+  return (
+    <svg class="logo-ring" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="13" />
+      <path d="M50 14 A36 36 0 1 1 16.2 62.3" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" />
+    </svg>
   );
 }
 
