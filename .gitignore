@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+# Mai dati finanziari reali nel repository
+conti-backup-*.json
+conti-movimenti-*.csv
+*.csv
+.claude/
